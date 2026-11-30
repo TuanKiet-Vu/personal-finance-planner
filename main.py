@@ -1,5 +1,9 @@
 import math
 import sys
+import expense_tracker
+from expense_tracker import expensesList
+from datetime import date,datetime,timedelta
+
 # Ensure all the information is interger and higher than 0
 def testValue(prompt):
     while True:
@@ -50,26 +54,22 @@ def calculate_plan_toTime (time,remaining_aim,money_available):
 
 
 # Input basic information
-expensesList = []
 print("Enter your finance information")
 
 incomeMonthly = testValue("Monthly income: ")
-
-# Lưu ý có cần xóa phân này k, vì muốn expensesList lưu các dữ liệu expenses bên file expense_tracker.py
-# FIX: lấy dữ liệu liệu expense, tính tổng chi tiêu mỗi tháng trong quá khứ, tính trung bình chi tiêu mỗi tháng
-print("Enter all your expenses. Ex: Food : 100000")
-print("\nNote: if you want to stop, enter Done")
-while True:
-    category = (input("Enter the expense's name: "))
-    if category.lower() == "done":
-        break
-
-    cost = testValue("Cost: ")
-    expensesList.append({'name' : category, 'amount' : cost})
-
 moneyCur = testValue("The amount of money left at the moment: ")
 aim = testValue("The price of the product: ")
-costMonthly = sum(item["amount"] for item in expensesList)
+
+costs  = []
+for i in range(1,4):
+
+    last  = date.today().replace(day=1) - timedelta(days=1)
+    total = expense_tracker.total_by_date(last.year,last.month,expensesList)
+
+    if total != 0:
+        costs.append(total)
+
+costMonthly = sum(costs)/len(costs)
 
 
 # First check costMonthly and incomeMonthly

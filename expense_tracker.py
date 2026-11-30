@@ -165,6 +165,6 @@ test_data = [
 ]
 
 
-show_by_category_date(test_data)
+expenses = []
 
 # nếu chỉ trả lời tháng thì tự đống tính tháng của năm nay
