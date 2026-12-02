@@ -60,17 +60,23 @@ incomeMonthly = testValue("Monthly income: ")
 moneyCur = testValue("The amount of money left at the moment: ")
 aim = testValue("The price of the product: ")
 
+# Calculate the average expense base the most recent 3 months
 costs  = []
+today = date.today()
+month_index = today.year * 12 + today.month - 1 # Change year/month into the number of months from year 0
 for i in range(1,4):
-
-    last  = date.today().replace(day=1) - timedelta(days=1)
-    total = expense_tracker.total_by_date(last.year,last.month,expensesList)
+    previous_month = month_index - i
+    month = previous_month % 12 + 1
+    year = previous_month // 12
+    total = expense_tracker.total_by_date(year,month,expensesList)
 
     if total != 0:
         costs.append(total)
-
-costMonthly = sum(costs)/len(costs)
-
+if costs:
+    costMonthly = sum(costs)/len(costs)
+else:
+    print("We need more information")
+    sys.exit()
 
 # First check costMonthly and incomeMonthly
 if costMonthly >= incomeMonthly: 
@@ -94,7 +100,7 @@ print(f"Estimated time: {specificMonth(time)}")
 if expensesList:
     print("Your expenses this month:")
     for item in expensesList:
-        print(f"{item['name']} : {int(item['amount'])}\n")
+        print(f"{item['name']} : {item['amount']:.2f}")
 else:
     print("You don't have any expense this month (GOOD JOB BOY)!!\n")
 print("======================\n")

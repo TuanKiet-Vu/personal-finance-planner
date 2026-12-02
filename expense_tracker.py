@@ -155,7 +155,7 @@ def show_by_category_date (expenses):
         print("--------The total of expenses by date-------")
         print(f"Your expenses in {year}/{month} : {total}")
 
-test_data = [
+expensesList = [
     {"name": "Food", "amount": 100.1, "date": date(2026, 10, 5), "note": ""},
     {"name": "Transport", "amount": 50.5, "date": date(2026, 10, 12), "note": "Bus ticket"},
     {"name": "Shopping", "amount": 250.3, "date": date(2026, 11, 2), "note": "New clothes"},
@@ -165,6 +165,5 @@ test_data = [
 ]
 
 
-expenses = []
 
 # nếu chỉ trả lời tháng thì tự đống tính tháng của năm nay
