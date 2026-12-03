@@ -4,7 +4,7 @@ from datetime import date,datetime
 def testValue(annoucement):
     while True:
         try:
-            inp = float(input(annoucement))
+            inp = int(input(annoucement))
             if inp < 0:
                 raise ValueError
             
@@ -129,7 +129,7 @@ def show_by_category_date (expenses):
         sorted_total = dict(sorted(result.items(), key=lambda item: item[1], reverse=True))
 
         for name,amount in sorted_total.items():
-            print(f"{name} : {amount:.2f}")
+            print(f"{name} : {amount:.0f}")
 
     elif show_by == "month":
         month = test_show_date("Enter month: ",show_by)
@@ -137,7 +137,7 @@ def show_by_category_date (expenses):
         total  = total_by_date (year,month,expenses)
 
         print("--------The total of expenses by month-------")
-        print(f"Your expense in the month {month} : {total}")
+        print(f"Your expense in the month {month} : {total:.0f}")
 
     elif show_by == "year":
         year = test_show_date("Enter year:",show_by)
@@ -145,7 +145,7 @@ def show_by_category_date (expenses):
         total  = total_by_date (year,month,expenses)
 
         print("--------The total of expenses by year-------")
-        print(f"Your expense in the year {year} : {total}")
+        print(f"Your expense in the year {year} : {total:.0f}")
 
     elif show_by == "month/year":
         month = test_show_date("Enter the month: ","month")
@@ -153,15 +153,15 @@ def show_by_category_date (expenses):
         total  = total_by_date (year,month,expenses)
 
         print("--------The total of expenses by date-------")
-        print(f"Your expenses in {year}/{month} : {total}")
+        print(f"Your expenses in {year}/{month} : {total:.0f}")
 
 expensesList = [
-    {"name": "Food", "amount": 100.1, "date": date(2026, 10, 5), "note": ""},
-    {"name": "Transport", "amount": 50.5, "date": date(2026, 10, 12), "note": "Bus ticket"},
-    {"name": "Shopping", "amount": 250.3, "date": date(2026, 11, 2), "note": "New clothes"},
-    {"name": "Food", "amount": 150.1, "date": date(2026, 11, 5), "note": "Dinner"},
-    {"name": "Entertainment", "amount": 300.67, "date": date(2025, 12, 20), "note": "Movie"},
-    {"name": "Transport", "amount": 80.0, "date": date(2025, 8, 15), "note": "Grab"},
+    {"name": "Food", "amount": 100000, "date": date(2026, 11, 5), "note": ""},
+    {"name": "Transport", "amount": 50000, "date": date(2026, 11, 12), "note": "Bus ticket"},
+    {"name": "Shopping", "amount": 250000, "date": date(2026, 11, 2), "note": "New clothes"},
+    {"name": "Food", "amount": 150000, "date": date(2026, 11, 5), "note": "Dinner"},
+    {"name": "Entertainment", "amount": 300000, "date": date(2025, 11, 20), "note": "Movie"},
+    {"name": "Transport", "amount": 80000, "date": date(2025, 11, 15), "note": "Grab"},
 ]
 
 

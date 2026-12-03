@@ -8,7 +8,7 @@ from datetime import date
 def testValue(prompt):
     while True:
         try:
-            number = float(input(prompt))
+            number = int(input(prompt))
             if number <= 0:
                 raise ValueError("You must enter only numbers or higher than 0")
             return number
@@ -40,15 +40,17 @@ def specificMonth(month):
 
 # Calculate the plan with different percentage
 def calculate_plan_toPercent (save_percent,money_available,remaining_aim):
-    moneyNeeded = money_available * (save_percent / 100)
-    time = math.ceil(remaining_aim / moneyNeeded) if remaining_aim > 0 else 0
+    exact_money_needed = money_available * (save_percent / 100)
+    moneyNeeded = round(exact_money_needed)
+    time = math.ceil(remaining_aim / exact_money_needed) if remaining_aim > 0 and exact_money_needed > 0 else 0
 
     return moneyNeeded,time
 
 # Calculate the plan with different time
 def calculate_plan_toTime (time,remaining_aim,money_available):
-    moneyNeeded = remaining_aim / time if time > 0 else 0
-    save_percent = (moneyNeeded / money_available) * 100
+    exact_money_needed = remaining_aim / time if time > 0 else 0
+    moneyNeeded = round(exact_money_needed)
+    save_percent = (exact_money_needed / money_available) * 100
 
     return moneyNeeded,save_percent
 
@@ -66,7 +68,7 @@ def average_expense_monthly (expensesList):
         if total != 0:
             costs.append(total)
     if costs:
-        costMonthly = sum(costs)/len(costs)
+        costMonthly = round(sum(costs)/len(costs))
     else:
         costMonthly = 0
 
@@ -102,7 +104,7 @@ remaining_aim = aim - moneyCur
 moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remaining_aim)
 
 print("\n=== INITIAL RESULT ===")
-print(f"The amount of money you need to save monthly (30%): {moneyNeeded:.2f}")
+print(f"The amount of money you need to save monthly (30%): {moneyNeeded}")
 print(f"Estimated time: {specificMonth(time)}")
 print("======================\n")
 
@@ -136,6 +138,6 @@ while True:
     print("======================\n")
     print("NEW CALCULATION RESULT:")
     print(f"- Target saving percentage: {save_percent:.1f}%")
-    print(f"- Monthly saving amount: {moneyNeeded:.2f}")
+    print(f"- Monthly saving amount: {moneyNeeded}")
     print(f"- Estimated time: {specificMonth(time)}")
     print("======================\n")
