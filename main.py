@@ -104,8 +104,10 @@ remaining_aim = aim - moneyCur
 moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remaining_aim)
 
 print("\n=== INITIAL RESULT ===")
-print(f"The amount of money you need to save monthly (30%): {moneyNeeded}")
+print(f"Average expense: {costMonthly}")
+print(f"Monthly saving amount (30%): {moneyNeeded}")
 print(f"Estimated time: {specificMonth(time)}")
+print("This result may not match your actual routine, so you can change your expense")
 print("======================\n")
 
 # Choices of time or proportion
@@ -113,18 +115,19 @@ while True:
     print("What do you want to change?")
     print("1. Increase/Decrease saving percentage")
     print("2. Increase/Decrease needed time")
-    print("3. Exit program")
+    print("3. Change monthly expense")
+    print("4. Exit program")
 
     while True:
         try:
             choice = int(input("Enter your choice: "))
-            if 0 < choice <= 3:
+            if 0 < choice <= 4:
                 break
             raise ValueError
         except ValueError:
-            print("Please enter only numbers from 1 to 3")
+            print("Please enter only numbers from 1 to 4")
 
-    if choice == 3:
+    if choice == 4:
         print("Closing the program...")
         break
     elif choice == 1:
@@ -133,11 +136,18 @@ while True:
     elif choice == 2:
         time = int(testValue("Enter how long do you want to save money (month): "))
         moneyNeeded,save_percent = calculate_plan_toTime (time,remaining_aim,money_available)
-        
+    elif choice == 3:
+        costMonthly = testValue("Please enter your monthly expense")
+        money_available = incomeMonthly - costMonthly
+        moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remaining_aim)
+
     # New result
     print("======================\n")
     print("NEW CALCULATION RESULT:")
-    print(f"- Target saving percentage: {save_percent:.1f}%")
-    print(f"- Monthly saving amount: {moneyNeeded}")
-    print(f"- Estimated time: {specificMonth(time)}")
+    print(f"Average expense: {costMonthly}")
+    print(f"Money available: {money_available}")
+    print(f"Target saving percentage: {save_percent:.1f}%")
+    print(f"Monthly saving amount: {moneyNeeded}")
+    print(f"Estimated time: {specificMonth(time)}")
+    print("This result may not match your actual routine, so you can change your expense")
     print("======================\n")
