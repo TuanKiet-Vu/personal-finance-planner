@@ -5,23 +5,23 @@ from expense_tracker import expensesList
 from datetime import date
 
 # Ensure all the information is interger and higher than 0
-def testValue(prompt):
+def read_positive_integer(prompt_text):
     while True:
         try:
-            number = int(input(prompt))
-            if number <= 0:
+            entered_number = int(input(prompt_text))
+            if entered_number <= 0:
                 raise ValueError("You must enter only numbers or higher than 0")
-            return number
+            return entered_number
         except ValueError:
             print("You must enter only numbers and higher than 0")
     
 # The percentage input must in range from 0 to 100
-def testPercent(prompt):
+def read_percentage(prompt_text):
     while True:
         try:
-            value = float(input(prompt))
-            if 1 <= value <= 100:
-                return value
+            percentage = float(input(prompt_text))
+            if 1 <= percentage <= 100:
+                return percentage
             print("Please enter a number from 1 to 100.")
         except ValueError:
             print("Please enter only numbers.")
@@ -29,90 +29,90 @@ def testPercent(prompt):
 
 # Change months into specific year
 def specificMonth(month):
-    y = month//12
-    m = month%12
+    years = month // 12
+    remaining_months = month % 12
 
     if month >= 12:
-        return f"{y} years, {m} months"
+        return f"{years} years, {remaining_months} months"
     elif 1 <= month < 12:
-        return f"{m} months"
+        return f"{remaining_months} months"
     elif month < 1:
         return f"{round(month*30)} days"
         
 
 
 # Calculate the plan with different percentage
-def calculate_plan_toPercent (save_percent,money_available,remaining_aim):
-    exact_money_needed = money_available * (save_percent / 100)
-    moneyNeeded = round(exact_money_needed)
-    time = remaining_aim / exact_money_needed if remaining_aim > 0 and exact_money_needed > 0 else 0
+def calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed):
+    exact_monthly_savings_amount = monthly_disposable_income * (monthly_savings_rate_percent / 100)
+    monthly_savings_amount = round(exact_monthly_savings_amount)
+    months_to_goal = remaining_amount_needed / exact_monthly_savings_amount if remaining_amount_needed > 0 and exact_monthly_savings_amount > 0 else 0
 
-    if time > 1:
-        time = math.ceil(time)
-
-    return moneyNeeded,time
+    if months_to_goal > 1:
+        months_to_goal = math.ceil(months_to_goal)
+    
+    return monthly_savings_amount, months_to_goal
 
 # Calculate the plan with different time
-def calculate_plan_toTime (time,remaining_aim,money_available):
-    exact_money_needed = remaining_aim / time if time > 0 else 0
-    moneyNeeded = round(exact_money_needed)
-    save_percent = (exact_money_needed / money_available) * 100
+def calculate_plan_from_duration(months_to_goal, remaining_amount_needed, monthly_disposable_income):
+    exact_monthly_savings_amount = remaining_amount_needed / months_to_goal if months_to_goal > 0 else 0
+    monthly_savings_amount = round(exact_monthly_savings_amount)
+    monthly_savings_rate_percent = (exact_monthly_savings_amount / monthly_disposable_income) * 100
 
-    return moneyNeeded,save_percent
+    return monthly_savings_amount, monthly_savings_rate_percent
 
 # Calculate the average expense base the most recent 3 months
-def average_expense_monthly (expensesList):
-    costs  = []
+def calculate_average_monthly_expenses(expensesList):
+    monthly_expense_totals = []
     today = date.today()
     month_index = today.year * 12 + today.month - 1 # Change year/month into the number of months from year 0
     for i in range(1,4):
-        previous_month = month_index - i
-        month = previous_month % 12 + 1
-        year = previous_month // 12
-        total = expense_tracker.total_by_date(year,month,expensesList)
+        previous_month_index = month_index - i
+        month = previous_month_index % 12 + 1
+        year = previous_month_index // 12
+        monthly_expense_total = expense_tracker.total_by_date(year, month, expensesList)
 
-        if total != 0:
-            costs.append(total)
-    if costs:
-        costMonthly = round(sum(costs)/len(costs))
+        if monthly_expense_total != 0:
+            monthly_expense_totals.append(monthly_expense_total)
+    if monthly_expense_totals:
+        monthly_expenses = round(sum(monthly_expense_totals) / len(monthly_expense_totals))
     else:
-        costMonthly = 0
+        monthly_expenses = 0
 
-    return costMonthly
+    return monthly_expenses
 
 
     
 # Input basic information
 print("Enter your finance information")
 
-incomeMonthly = testValue("Monthly income: ")
-moneyCur = testValue("The amount of money left at the moment: ")
-aim = testValue("The price of the product: ")
-costMonthly = average_expense_monthly(expensesList)
-if costMonthly == 0:
-    costMonthly = testValue("Please enter your monthly expense")
+monthly_income = read_positive_integer("Monthly income: ")
+current_savings = read_positive_integer("The amount of money left at the moment: ")
+target_price = read_positive_integer("The price of the product: ")
+monthly_expenses = calculate_average_monthly_expenses(expensesList)
+if monthly_expenses == 0:
+    monthly_expenses = read_positive_integer("Please enter your monthly expense")
 
 
 # First check costMonthly and incomeMonthly
-if costMonthly >= incomeMonthly: 
+if monthly_expenses >= monthly_income: 
     print("Warning: Your expenses are higher than or equal to your income. You cannot save money!")
     sys.exit()
-if aim <= moneyCur:
+if target_price <= current_savings:
     print("You already have enough money to buy your stuff")
     sys.exit()
 
 
 # Default setting
-save_percent = 30.0
-money_available = incomeMonthly - costMonthly
-remaining_aim = aim - moneyCur
+monthly_savings_rate_percent = 30.0
+monthly_disposable_income = monthly_income - monthly_expenses
+remaining_amount_needed = target_price - current_savings
 
-moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remaining_aim)
+monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
 
 print("\n=== INITIAL RESULT ===")
-print(f"Average expense: {costMonthly}")
-print(f"Monthly saving amount (30%): {moneyNeeded}")
-print(f"Estimated time: {specificMonth(time)}")
+print(f"Average expense: {monthly_expenses}")
+print(f"Monthly saving amount (30%): {monthly_savings_amount}")
+print(f"Estimated time: {specificMonth(months_to_goal)}")
 print("This result may not match your actual routine, so you can change your expense")
 print("======================\n")
 
@@ -126,34 +126,37 @@ while True:
 
     while True:
         try:
-            choice = int(input("Enter your choice: "))
-            if 0 < choice <= 4:
+            menu_choice = int(input("Enter your choice: "))
+            if 0 < menu_choice <= 4:
                 break
             raise ValueError
         except ValueError:
             print("Please enter only numbers from 1 to 4")
 
-    if choice == 4:
+    if menu_choice == 4:
         print("Closing the program...")
         break
-    elif choice == 1:
-        save_percent = testPercent("Enter the percentage you want: ")
-        moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remaining_aim)
-    elif choice == 2:
-        time = int(testValue("Enter how long do you want to save money (month): "))
-        moneyNeeded,save_percent = calculate_plan_toTime (time,remaining_aim,money_available)
-    elif choice == 3:
-        costMonthly = testValue("Please enter your monthly expense: ")
-        money_available = incomeMonthly - costMonthly
-        moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remaining_aim)
+
+    elif menu_choice == 1:
+        monthly_savings_rate_percent = read_percentage("Enter the percentage you want: ")
+        monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
+
+    elif menu_choice == 2:
+        months_to_goal = read_positive_integer("Enter how long do you want to save money (month): ")
+        monthly_savings_amount, monthly_savings_rate_percent = calculate_plan_from_duration(months_to_goal, remaining_amount_needed, monthly_disposable_income)
+
+    elif menu_choice == 3:
+        monthly_expenses = read_positive_integer("Please enter your monthly expense: ")
+        monthly_disposable_income = monthly_income - monthly_expenses
+        monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
 
     # New result
     print("======================\n")
     print("NEW CALCULATION RESULT:")
-    print(f"Average expense: {costMonthly}")
-    print(f"Money available: {money_available}")
-    print(f"Target saving percentage: {save_percent:.1f}%")
-    print(f"Monthly saving amount: {moneyNeeded}")
-    print(f"Estimated time: {specificMonth(time)}")
+    print(f"Average expense: {monthly_expenses}")
+    print(f"Money available: {monthly_disposable_income}")
+    print(f"Target saving percentage: {monthly_savings_rate_percent:.1f}%")
+    print(f"Monthly saving amount: {monthly_savings_amount}")
+    print(f"Estimated time: {specificMonth(months_to_goal)}")
     print("This result may not match your actual routine, so you can change your expense")
     print("======================\n")
