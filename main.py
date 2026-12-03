@@ -2,15 +2,15 @@ import math
 import sys
 import expense_tracker
 from expense_tracker import expensesList
-from datetime import date,datetime,timedelta
+from datetime import date
 
 # Ensure all the information is interger and higher than 0
 def testValue(prompt):
     while True:
         try:
             number = float(input(prompt))
-            if number < 0:
-                raise ValueError("You must enter only numbers and higher than 0")
+            if number <= 0:
+                raise ValueError("You must enter only numbers or higher than 0")
             return number
         except ValueError:
             print("You must enter only numbers and higher than 0")
@@ -38,45 +38,52 @@ def specificMonth(month):
         return f"{m} months"
 
 
-# Calculate the plan with the given percentage of income
+# Calculate the plan with different percentage
 def calculate_plan_toPercent (save_percent,money_available,remaining_aim):
     moneyNeeded = money_available * (save_percent / 100)
     time = math.ceil(remaining_aim / moneyNeeded) if remaining_aim > 0 else 0
 
     return moneyNeeded,time
 
-# Calculate the plan with the given time
+# Calculate the plan with different time
 def calculate_plan_toTime (time,remaining_aim,money_available):
     moneyNeeded = remaining_aim / time if time > 0 else 0
     save_percent = (moneyNeeded / money_available) * 100
 
     return moneyNeeded,save_percent
 
+# Calculate the average expense base the most recent 3 months
+def average_expense_monthly (expensesList):
+    costs  = []
+    today = date.today()
+    month_index = today.year * 12 + today.month - 1 # Change year/month into the number of months from year 0
+    for i in range(1,4):
+        previous_month = month_index - i
+        month = previous_month % 12 + 1
+        year = previous_month // 12
+        total = expense_tracker.total_by_date(year,month,expensesList)
 
+        if total != 0:
+            costs.append(total)
+    if costs:
+        costMonthly = sum(costs)/len(costs)
+    else:
+        costMonthly = 0
+
+    return costMonthly
+
+
+    
 # Input basic information
 print("Enter your finance information")
 
 incomeMonthly = testValue("Monthly income: ")
 moneyCur = testValue("The amount of money left at the moment: ")
 aim = testValue("The price of the product: ")
+costMonthly = average_expense_monthly(expensesList)
+if costMonthly == 0:
+    costMonthly = testValue("Please enter your monthly expense")
 
-# Calculate the average expense base the most recent 3 months
-costs  = []
-today = date.today()
-month_index = today.year * 12 + today.month - 1 # Change year/month into the number of months from year 0
-for i in range(1,4):
-    previous_month = month_index - i
-    month = previous_month % 12 + 1
-    year = previous_month // 12
-    total = expense_tracker.total_by_date(year,month,expensesList)
-
-    if total != 0:
-        costs.append(total)
-if costs:
-    costMonthly = sum(costs)/len(costs)
-else:
-    print("We need more information")
-    sys.exit()
 
 # First check costMonthly and incomeMonthly
 if costMonthly >= incomeMonthly: 
@@ -97,12 +104,6 @@ moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remain
 print("\n=== INITIAL RESULT ===")
 print(f"The amount of money you need to save monthly (30%): {moneyNeeded:.2f}")
 print(f"Estimated time: {specificMonth(time)}")
-if expensesList:
-    print("Your expenses this month:")
-    for item in expensesList:
-        print(f"{item['name']} : {item['amount']:.2f}")
-else:
-    print("You don't have any expense this month (GOOD JOB BOY)!!\n")
 print("======================\n")
 
 # Choices of time or proportion
