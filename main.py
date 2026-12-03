@@ -34,15 +34,21 @@ def specificMonth(month):
 
     if month >= 12:
         return f"{y} years, {m} months"
-    else:
+    elif 1 <= month < 12:
         return f"{m} months"
+    elif month < 1:
+        return f"{round(month*30)} days"
+        
 
 
 # Calculate the plan with different percentage
 def calculate_plan_toPercent (save_percent,money_available,remaining_aim):
     exact_money_needed = money_available * (save_percent / 100)
     moneyNeeded = round(exact_money_needed)
-    time = math.ceil(remaining_aim / exact_money_needed) if remaining_aim > 0 and exact_money_needed > 0 else 0
+    time = remaining_aim / exact_money_needed if remaining_aim > 0 and exact_money_needed > 0 else 0
+
+    if time > 1:
+        time = math.ceil(time)
 
     return moneyNeeded,time
 
@@ -137,7 +143,7 @@ while True:
         time = int(testValue("Enter how long do you want to save money (month): "))
         moneyNeeded,save_percent = calculate_plan_toTime (time,remaining_aim,money_available)
     elif choice == 3:
-        costMonthly = testValue("Please enter your monthly expense")
+        costMonthly = testValue("Please enter your monthly expense: ")
         money_available = incomeMonthly - costMonthly
         moneyNeeded,time = calculate_plan_toPercent (save_percent,money_available,remaining_aim)
 
