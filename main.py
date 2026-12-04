@@ -36,7 +36,7 @@ def specificMonth(month):
         return f"{years} years, {remaining_months} months"
     elif 1 <= month < 12:
         return f"{remaining_months} months"
-    elif month < 1:
+    elif 0 < month < 1:
         return f"{round(month*30)} days"
         
 
@@ -109,12 +109,15 @@ remaining_amount_needed = target_price - current_savings
 
 monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
 
-print("\n=== INITIAL RESULT ===")
-print(f"Average expense: {monthly_expenses}")
-print(f"Monthly saving amount (30%): {monthly_savings_amount}")
-print(f"Estimated time: {specificMonth(months_to_goal)}")
-print("This result may not match your actual routine, so you can change your expense")
-print("======================\n")
+if months_to_goal > 0:
+    print("\n=== INITIAL RESULT ===")
+    print(f"Average expense: {monthly_expenses}")
+    print(f"Monthly saving amount (30%): {monthly_savings_amount}")
+    print(f"Estimated time: {specificMonth(months_to_goal)}")
+    print("This result may not match your actual routine, so you can change your expense")
+    print("======================\n")
+else:
+    print("You already have enough money to buy this item.")
 
 # Choices of time or proportion
 while True:
@@ -151,12 +154,15 @@ while True:
         monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
 
     # New result
-    print("======================\n")
-    print("NEW CALCULATION RESULT:")
-    print(f"Average expense: {monthly_expenses}")
-    print(f"Money available: {monthly_disposable_income}")
-    print(f"Target saving percentage: {monthly_savings_rate_percent:.1f}%")
-    print(f"Monthly saving amount: {monthly_savings_amount}")
-    print(f"Estimated time: {specificMonth(months_to_goal)}")
-    print("This result may not match your actual routine, so you can change your expense")
-    print("======================\n")
+    if months_to_goal > 0:
+        print("======================\n")
+        print("NEW CALCULATION RESULT:")
+        print(f"Average expense: {monthly_expenses}")
+        print(f"Money available: {monthly_disposable_income}")
+        print(f"Target saving percentage: {monthly_savings_rate_percent:.1f}%")
+        print(f"Monthly saving amount: {monthly_savings_amount}")
+        print(f"Estimated time: {specificMonth(months_to_goal)}")
+        print("This result may not match your actual routine, so you can change your expense")
+        print("======================\n")
+    else:
+        print("You already have enough money to buy this item.")
