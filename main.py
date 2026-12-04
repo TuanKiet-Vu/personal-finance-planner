@@ -45,7 +45,7 @@ def specificMonth(month):
 def calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed):
     exact_monthly_savings_amount = monthly_disposable_income * (monthly_savings_rate_percent / 100)
     monthly_savings_amount = round(exact_monthly_savings_amount)
-    months_to_goal = remaining_amount_needed / exact_monthly_savings_amount if remaining_amount_needed > 0 and exact_monthly_savings_amount > 0 else 0
+    months_to_goal = remaining_amount_needed / exact_monthly_savings_amount if remaining_amount_needed > 0 and exact_monthly_savings_amount > 0 and remaining_amount_needed > exact_monthly_savings_amount else 0
 
     if months_to_goal > 1:
         months_to_goal = math.ceil(months_to_goal)
