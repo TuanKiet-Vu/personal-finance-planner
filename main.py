@@ -80,6 +80,14 @@ def calculate_average_monthly_expenses(expensesList):
 
     return monthly_expenses
 
+def months_to_reach(target, current, per_month):
+    need = target - current
+
+    if need<=0 and need<=per_month:
+        return 0 #You already have enough money
+
+    return math.ceil(need/per_month)
+
 
     
 # Input basic information
