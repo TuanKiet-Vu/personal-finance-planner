@@ -45,7 +45,7 @@ def specificMonth(month):
 def calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed):
     exact_monthly_savings_amount = monthly_disposable_income * (monthly_savings_rate_percent / 100)
     monthly_savings_amount = round(exact_monthly_savings_amount)
-    months_to_goal = remaining_amount_needed / exact_monthly_savings_amount if remaining_amount_needed > 0 and exact_monthly_savings_amount > 0 and remaining_amount_needed > exact_monthly_savings_amount else 0
+    months_to_goal = months_to_reach(remaining_amount_needed, monthly_disposable_income, exact_monthly_savings_amount)
 
     if months_to_goal > 1:
         months_to_goal = math.ceil(months_to_goal)
@@ -87,6 +87,31 @@ def months_to_reach(target, current, per_month):
         return 0 #You already have enough money
 
     return math.ceil(need/per_month)
+
+def track_saving_table(target, current, per_month):
+    if current >= target:
+        print("You already have enough money to buy your thing")
+        return
+    elif per_month == 0:
+        print("You can not reach your goal without savings")
+        return 
+    
+    print(f"{'Year':>5} | {'Month':>5} | {'Balance':>15} | {'Remaining':>15}")
+    months_to_goal = months_to_reach(target,current,per_month)
+
+    today = date.today()
+    month_index = today.year*12 + today.month - 1
+    remaining = target
+
+    for i in range(1,months_to_goal+1):
+        next_month_index = month_index + i
+        month = next_month_index % 12 + 1
+        year = next_month_index // 12
+
+        current = current+per_month
+        remaining = target-current if target>current else 0
+        print(f"{year:>5} | {month:>5} | {current:>15} | {remaining:>15}")
+          
 
 
     
