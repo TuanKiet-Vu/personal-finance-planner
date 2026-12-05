@@ -89,7 +89,8 @@ def months_to_reach(target, current, per_month):
     return math.ceil(need/per_month)
 
 def track_saving_table(target, current, per_month):
-    if current >= target:
+    months_to_goal = months_to_reach(target,current,per_month)
+    if months_to_goal == 0:
         print("You already have enough money to buy your thing")
         return
     elif per_month == 0:
@@ -97,7 +98,6 @@ def track_saving_table(target, current, per_month):
         return 
     
     print(f"{'Year':>5} | {'Month':>5} | {'Balance':>15} | {'Remaining':>15}")
-    months_to_goal = months_to_reach(target,current,per_month)
 
     today = date.today()
     month_index = today.year*12 + today.month - 1
@@ -111,91 +111,69 @@ def track_saving_table(target, current, per_month):
         current = current+per_month
         remaining = target-current if target>current else 0
         print(f"{year:>5} | {month:>5} | {current:>15} | {remaining:>15}")
-          
+
+    print(f"The number of months to goal: {months_to_goal}")
 
 
-    
-# Input basic information
-print("Enter your finance information")
+def output ():
+    target_name = input("Enter your aim's name: ")
+    target_price = read_positive_integer("Enter the price: ")
+    current_savings = read_positive_integer("Enter your remaining balance: ")
+    monthly_income = read_positive_integer("Monthly income: ")
+    monthly_expenses = calculate_average_monthly_expenses(expensesList)
+    if monthly_expenses == 0:
+        monthly_expenses = read_positive_integer("Please enter your monthly expense: ")
 
-monthly_income = read_positive_integer("Monthly income: ")
-current_savings = read_positive_integer("The amount of money left at the moment: ")
-target_price = read_positive_integer("The price of the product: ")
-monthly_expenses = calculate_average_monthly_expenses(expensesList)
-if monthly_expenses == 0:
-    monthly_expenses = read_positive_integer("Please enter your monthly expense")
+    monthly_disposable_income = monthly_income - monthly_expenses
+    monthly_savings_rate_percent = 30.0
+    per_month = monthly_disposable_income * monthly_savings_rate_percent/100
 
-
-# First check costMonthly and incomeMonthly
-if monthly_expenses >= monthly_income: 
-    print("Warning: Your expenses are higher than or equal to your income. You cannot save money!")
-    sys.exit()
-if target_price <= current_savings:
-    print("You already have enough money to buy your stuff")
-    sys.exit()
-
-
-# Default setting
-monthly_savings_rate_percent = 30.0
-monthly_disposable_income = monthly_income - monthly_expenses
-remaining_amount_needed = target_price - current_savings
-
-monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
-
-if months_to_goal > 0:
-    print("\n=== INITIAL RESULT ===")
-    print(f"Average expense: {monthly_expenses}")
-    print(f"Monthly saving amount (30%): {monthly_savings_amount}")
-    print(f"Estimated time: {specificMonth(months_to_goal)}")
+    # First check costMonthly and incomeMonthly
+    if monthly_expenses >= monthly_income: 
+        print("Warning: Your expenses are higher than or equal to your income. You cannot save money!")
+        return
+    if target_price <= current_savings:
+        print("You already have enough money to buy your stuff")
+        return
+   
+    track_saving_table(target_price,current_savings,per_month)
     print("This result may not match your actual routine, so you can change your expense")
-    print("======================\n")
-else:
-    print("You already have enough money to buy this item.")
-
-# Choices of time or proportion
-while True:
-    print("What do you want to change?")
-    print("1. Increase/Decrease saving percentage")
-    print("2. Increase/Decrease needed time")
-    print("3. Change monthly expense")
-    print("4. Exit program")
 
     while True:
-        try:
-            menu_choice = int(input("Enter your choice: "))
-            if 0 < menu_choice <= 4:
-                break
-            raise ValueError
-        except ValueError:
-            print("Please enter only numbers from 1 to 4")
+        print("What do you want to change?")
+        print("1. Increase/Decrease saving percentage")
+        print("2. Increase/Decrease needed time")
+        print("3. Change monthly expense")
+        print("4. Exit program")
 
-    if menu_choice == 4:
-        print("Closing the program...")
-        break
+        while True:
+            try:
+                menu_choice = int(input("Enter your choice: "))
+                if 0 < menu_choice <= 4:
+                    break
+                raise ValueError
+            except ValueError:
+                print("Please enter only numbers from 1 to 4")
 
-    elif menu_choice == 1:
-        monthly_savings_rate_percent = read_percentage("Enter the percentage you want: ")
-        monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
+        if menu_choice == 4:
+            print("Closing the program...")
+            break
 
-    elif menu_choice == 2:
-        months_to_goal = read_positive_integer("Enter how long do you want to save money (month): ")
-        monthly_savings_amount, monthly_savings_rate_percent = calculate_plan_from_duration(months_to_goal, remaining_amount_needed, monthly_disposable_income)
+        elif menu_choice == 1:
+            monthly_savings_rate_percent = read_percentage("Enter the percentage you want: ")
+            per_month = monthly_disposable_income*monthly_savings_rate_percent
+            track_saving_table(target_price,current_savings,per_month)
 
-    elif menu_choice == 3:
-        monthly_expenses = read_positive_integer("Please enter your monthly expense: ")
-        monthly_disposable_income = monthly_income - monthly_expenses
-        monthly_savings_amount, months_to_goal = calculate_plan_from_savings_rate(monthly_savings_rate_percent, monthly_disposable_income, remaining_amount_needed)
+        elif menu_choice == 2:
+            months_to_goal = read_positive_integer("Enter how long do you want to save money (month): ")
+           
 
-    # New result
-    if months_to_goal > 0:
-        print("======================\n")
-        print("NEW CALCULATION RESULT:")
-        print(f"Average expense: {monthly_expenses}")
-        print(f"Money available: {monthly_disposable_income}")
-        print(f"Target saving percentage: {monthly_savings_rate_percent:.1f}%")
-        print(f"Monthly saving amount: {monthly_savings_amount}")
-        print(f"Estimated time: {specificMonth(months_to_goal)}")
-        print("This result may not match your actual routine, so you can change your expense")
-        print("======================\n")
-    else:
-        print("You already have enough money to buy this item.")
+        elif menu_choice == 3:
+            monthly_expenses = read_positive_integer("Please enter your monthly expense: ")
+            monthly_disposable_income = monthly_income - monthly_expenses
+            per_month = monthly_disposable_income * monthly_savings_rate_percent
+            track_saving_table(target_price,current_savings,per_month)
+           
+
+output()
+
