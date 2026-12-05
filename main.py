@@ -14,6 +14,9 @@ def read_positive_integer(prompt_text):
             return entered_number
         except ValueError:
             print("You must enter only numbers and higher than 0")
+
+def format_money (value):
+    return f"{value:,.0f}".replace(",",".")
     
 # The percentage input must in range from 0 to 100
 def read_percentage(prompt_text):
@@ -110,7 +113,7 @@ def track_saving_table(target, current, per_month):
 
         current = current+per_month
         remaining = target-current if target>current else 0
-        print(f"{year:>5} | {month:>5} | {current:>15} | {remaining:>15}")
+        print(f"{year:>5} | {month:>5} | " f"{format_money(current):>15} | {format_money(remaining):>15}")
 
     print(f"The number of months to goal: {months_to_goal}")
 
